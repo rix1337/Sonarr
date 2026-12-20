@@ -79,6 +79,14 @@
   font-family: var(--monoSpaceFontFamily);
 }
 
+.colDirectDownload {
+  flex: 0 0 140px;
+  color: var(--inkSoft);
+  letter-spacing: 0.04em;
+  font-size: 13px;
+  font-family: var(--monoSpaceFontFamily);
+}
+
 .colLabel {
   display: none;
 }
@@ -133,14 +141,16 @@
 
   .colProto,
   .colUsenet,
-  .colTorrent {
+  .colTorrent,
+  .colDirectDownload {
     order: 2;
 
     flex-basis: 100%;
   }
 
   .colUsenet,
-  .colTorrent {
+  .colTorrent,
+  .colDirectDownload {
     display: flex;
     justify-content: space-between;
   }

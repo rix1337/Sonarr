@@ -130,6 +130,8 @@ function TagDetailsModalContent({
                 enableTorrent,
                 usenetDelay,
                 torrentDelay,
+                enableDirectDownload,
+                directDownloadDelay,
               } = item;
 
               return (
@@ -140,6 +142,8 @@ function TagDetailsModalContent({
                   enableTorrent={enableTorrent}
                   usenetDelay={usenetDelay}
                   torrentDelay={torrentDelay}
+                  enableDirectDownload={enableDirectDownload}
+                  directDownloadDelay={directDownloadDelay}
                 />
               );
             })}

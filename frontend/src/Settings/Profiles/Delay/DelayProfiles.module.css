@@ -34,6 +34,10 @@
   flex: 0 0 120px;
 }
 
+.colDirectDownload {
+  flex: 0 0 140px;
+}
+
 .colActions {
   flex: 0 0 60px;
 }

@@ -54,6 +54,7 @@
   --pageFooterBackground: var(--paperWarm);
   --torrentColor: oklch(70% 0.120 175);
   --usenetColor: oklch(68% 0.130 265);
+  --directDownloadColor: oklch(70% 0.130 50);
   --inverseLabelColor: oklch(90% 0.007 260);
   --inverseLabelTextColor: oklch(32% 0.012 260);
   --disabledLabelColor: oklch(72% 0.007 260);
@@ -276,6 +277,7 @@
   --pageFooterBackground: oklch(0% 0 0 / 0.25);
   --torrentColor: oklch(74% 0.135 175);
   --usenetColor: oklch(70% 0.150 265);
+  --directDownloadColor: oklch(74% 0.145 50);
   --inverseLabelColor: oklch(36% 0.016 260);
   --inverseLabelTextColor: oklch(90% 0.007 260);
   --disabledLabelColor: oklch(53% 0.011 260);

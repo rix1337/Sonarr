@@ -42,6 +42,8 @@ interface DelayProfileProps {
   preferredProtocol: string;
   usenetDelay: number;
   torrentDelay: number;
+  enableDirectDownload: boolean;
+  directDownloadDelay: number;
   tags: number[];
   tagList: ReadonlyArray<Tag>;
   isFirst: boolean;
@@ -57,6 +59,8 @@ function DelayProfile({
   preferredProtocol,
   usenetDelay,
   torrentDelay,
+  enableDirectDownload,
+  directDownloadDelay,
   tags,
   tagList,
   isFirst,
@@ -78,16 +82,18 @@ function DelayProfile({
     useState(false);
 
   const preferred = useMemo(() => {
-    if (!enableUsenet) {
+    if (!enableUsenet && !enableTorrent) {
+      return translate('OnlyDirectDownload');
+    } else if (!enableUsenet && !enableDirectDownload) {
       return translate('OnlyTorrent');
-    } else if (!enableTorrent) {
+    } else if (!enableTorrent && !enableDirectDownload) {
       return translate('OnlyUsenet');
     }
 
     return translate('PreferProtocol', {
       preferredProtocol: titleCase(preferredProtocol),
     });
-  }, [preferredProtocol, enableUsenet, enableTorrent]);
+  }, [preferredProtocol, enableUsenet, enableTorrent, enableDirectDownload]);
 
   const itemLabel = translate('DelayProfileNumber', { number: index + 1 });
   const moveOptions: SortableHandleOption[] = [
@@ -172,6 +178,13 @@ function DelayProfile({
         <div className={styles.colTorrent}>
           <span className={styles.colLabel}>{translate('TorrentDelay')}</span>
           {getDelay(enableTorrent, torrentDelay)}
+        </div>
+
+        <div className={styles.colDirectDownload}>
+          <span className={styles.colLabel}>
+            {translate('DirectDownloadDelay')}
+          </span>
+          {getDelay(enableDirectDownload, directDownloadDelay)}
         </div>
 
         <div className={styles.colActions}>

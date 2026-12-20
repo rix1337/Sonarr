@@ -107,6 +107,10 @@ function DelayProfiles() {
 
         <div className={styles.colTorrent}>{translate('TorrentDelay')}</div>
 
+        <div className={styles.colDirectDownload}>
+          {translate('DirectDownloadDelay')}
+        </div>
+
         <div className={styles.colActions} />
       </div>
 

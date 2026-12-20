@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Profiles.Delay;
 using Sonarr.Http;
 using Sonarr.Http.REST;
@@ -24,12 +25,14 @@ public class DelayProfileController : RestController<DelayProfileResource>
         SharedValidator.RuleFor(d => d.Tags).SetValidator(tagInUseValidator);
         SharedValidator.RuleFor(d => d.UsenetDelay).GreaterThanOrEqualTo(0);
         SharedValidator.RuleFor(d => d.TorrentDelay).GreaterThanOrEqualTo(0);
+        SharedValidator.RuleFor(d => d.DirectDownloadDelay).GreaterThanOrEqualTo(0);
+        SharedValidator.RuleFor(d => d.PreferredProtocol).NotEqual(DownloadProtocol.DirectDownload).WithMessage("Direct Download cannot be the preferred protocol");
 
         SharedValidator.RuleFor(d => d).Custom((delayProfile, context) =>
         {
-            if (!delayProfile.EnableUsenet && !delayProfile.EnableTorrent)
+            if (!delayProfile.EnableUsenet && !delayProfile.EnableTorrent && !delayProfile.EnableDirectDownload)
             {
-                context.AddFailure("Either Usenet or Torrent should be enabled");
+                context.AddFailure("At least one of Usenet, Torrent or Direct Download should be enabled");
             }
         });
     }

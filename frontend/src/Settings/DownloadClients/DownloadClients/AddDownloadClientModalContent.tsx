@@ -28,16 +28,23 @@ function AddDownloadClientModalContent({
   const { isSchemaLoading, isSchemaFetched, schemaError, schema } =
     useDownloadClientSchema();
 
-  const { usenetDownloadClients, torrentDownloadClients } = useMemo(() => {
+  const {
+    usenetDownloadClients,
+    torrentDownloadClients,
+    directDownloadClients,
+  } = useMemo(() => {
     return schema.reduce<{
       usenetDownloadClients: DownloadClientModel[];
       torrentDownloadClients: DownloadClientModel[];
+      directDownloadClients: DownloadClientModel[];
     }>(
       (acc, item) => {
         if (item.protocol === 'usenet') {
           acc.usenetDownloadClients.push(item);
         } else if (item.protocol === 'torrent') {
           acc.torrentDownloadClients.push(item);
+        } else if (item.protocol === 'directDownload') {
+          acc.directDownloadClients.push(item);
         }
 
         return acc;
@@ -45,6 +52,7 @@ function AddDownloadClientModalContent({
       {
         usenetDownloadClients: [],
         torrentDownloadClients: [],
+        directDownloadClients: [],
       }
     );
   }, [schema]);
@@ -81,6 +89,21 @@ function AddDownloadClientModalContent({
 
             <div>
               {torrentDownloadClients.map((downloadClient) => (
+                <AddDownloadClientItem
+                  key={downloadClient.implementation}
+                  {...downloadClient}
+                  implementation={downloadClient.implementation}
+                  onDownloadClientSelect={onDownloadClientSelect}
+                />
+              ))}
+            </div>
+
+            <div className={styles.groupLegend}>
+              {translate('DirectDownload')}
+            </div>
+
+            <div>
+              {directDownloadClients.map((downloadClient) => (
                 <AddDownloadClientItem
                   key={downloadClient.implementation}
                   {...downloadClient}

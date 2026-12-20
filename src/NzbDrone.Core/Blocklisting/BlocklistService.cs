@@ -56,6 +56,13 @@ namespace NzbDrone.Core.Blocklisting
                     .Any(b => SameTorrent(b, torrentInfo));
             }
 
+            if (release.DownloadProtocol == DownloadProtocol.DirectDownload)
+            {
+                return _blocklistRepository.BlocklistedByTitle(seriesId, release.Title)
+                    .Where(b => b.Protocol == DownloadProtocol.DirectDownload)
+                    .Any(b => SameDirectDownload(b, release));
+            }
+
             return _blocklistRepository.BlocklistedByTitle(seriesId, release.Title)
                 .Where(b => b.Protocol == DownloadProtocol.Usenet)
                 .Any(b => SameNzb(b, release));
@@ -95,6 +102,11 @@ namespace NzbDrone.Core.Blocklisting
                 blocklist.TorrentInfoHash = torrentRelease.InfoHash;
             }
 
+            if (remoteEpisode.Release.DownloadProtocol == DownloadProtocol.DirectDownload)
+            {
+                blocklist.Guid = remoteEpisode.Release.Guid;
+            }
+
             _blocklistRepository.Insert(blocklist);
         }
 
@@ -111,6 +123,17 @@ namespace NzbDrone.Core.Blocklisting
         private bool SameNzb(Blocklist item, ReleaseInfo release)
         {
             return ReleaseComparer.SameNzb(new ReleaseComparerModel(item), release);
+        }
+
+        private bool SameDirectDownload(Blocklist item, ReleaseInfo release)
+        {
+            if (item.Guid.IsNullOrWhiteSpace())
+            {
+                return SameNzb(item, release);
+            }
+
+            // Release GUIDs are only unique per indexer
+            return item.Guid == release.Guid && item.Indexer == release.Indexer;
         }
 
         private bool SameTorrent(Blocklist item, TorrentInfo release)
@@ -143,6 +166,11 @@ namespace NzbDrone.Core.Blocklisting
                     ? message.TrackedDownload.DownloadItem.DownloadId
                     : message.Data.GetValueOrDefault("torrentInfoHash", null)
             };
+
+            if (blocklist.Protocol == DownloadProtocol.DirectDownload)
+            {
+                blocklist.Guid = message.Data.GetValueOrDefault("guid", null);
+            }
 
             if (Enum.TryParse(message.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags flags))
             {

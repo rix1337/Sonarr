@@ -550,6 +550,13 @@ namespace NzbDrone.Core.Download.Pending
         {
             var delayProfile = _delayProfileService.AllForTags(remoteEpisode.Series.Tags).OrderBy(d => d.Order).First();
             var delay = delayProfile.GetProtocolDelay(remoteEpisode.Release.DownloadProtocol);
+
+            // Minimum age is a Usenet setting, see MinimumAgeSpecification
+            if (remoteEpisode.Release.DownloadProtocol == DownloadProtocol.DirectDownload)
+            {
+                return delay;
+            }
+
             var minimumAge = _configService.MinimumAge;
 
             return new[] { delay, minimumAge }.Max();

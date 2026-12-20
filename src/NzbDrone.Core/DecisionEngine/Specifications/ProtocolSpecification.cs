@@ -36,6 +36,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.ProtocolDisabled, "Torrent is not enabled for this series");
             }
 
+            if (subject.Release.DownloadProtocol == DownloadProtocol.DirectDownload && !delayProfile.EnableDirectDownload)
+            {
+                _logger.Debug("[{0}] Direct downloads are not enabled for this series", subject.Release.Title);
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.ProtocolDisabled, "Direct downloads are not enabled for this series");
+            }
+
             return DownloadSpecDecision.Accept();
         }
     }

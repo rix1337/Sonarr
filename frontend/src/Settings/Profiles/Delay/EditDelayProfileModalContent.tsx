@@ -45,6 +45,12 @@ const protocolOptions: EnhancedSelectInputValue<string>[] = [
       return translate('OnlyTorrent');
     },
   },
+  {
+    key: 'onlyDirectDownload',
+    get value() {
+      return translate('OnlyDirectDownload');
+    },
+  },
 ];
 
 export interface EditDelayProfileModalContentProps {
@@ -75,6 +81,8 @@ function EditDelayProfileModalContent({
     preferredProtocol,
     usenetDelay,
     torrentDelay,
+    enableDirectDownload,
+    directDownloadDelay,
     bypassIfHighestQuality,
     bypassIfAboveCustomFormatScore,
     minimumCustomFormatScore,
@@ -82,7 +90,9 @@ function EditDelayProfileModalContent({
   } = item;
 
   const protocol = useMemo(() => {
-    if (!enableUsenet.value) {
+    if (!enableUsenet.value && !enableTorrent.value) {
+      return 'onlyDirectDownload';
+    } else if (!enableUsenet.value) {
       return 'onlyTorrent';
     } else if (!enableTorrent.value) {
       return 'onlyUsenet';
@@ -121,12 +131,19 @@ function EditDelayProfileModalContent({
         case 'onlyUsenet':
           updateValue('enableUsenet', true);
           updateValue('enableTorrent', false);
+          updateValue('enableDirectDownload', false);
           updateValue('preferredProtocol', 'usenet');
           break;
         case 'onlyTorrent':
           updateValue('enableUsenet', false);
           updateValue('enableTorrent', true);
+          updateValue('enableDirectDownload', false);
           updateValue('preferredProtocol', 'torrent');
+          break;
+        case 'onlyDirectDownload':
+          updateValue('enableUsenet', false);
+          updateValue('enableTorrent', false);
+          updateValue('enableDirectDownload', true);
           break;
         default:
           throw Error(`Unknown protocol option: ${value}`);
@@ -192,6 +209,35 @@ function EditDelayProfileModalContent({
                   name="torrentDelay"
                   unit="minutes"
                   {...torrentDelay}
+                  onChange={handleInputChange}
+                />
+              </FormRow>
+            ) : null}
+
+            {protocol === 'preferUsenet' || protocol === 'preferTorrent' ? (
+              <FormRow>
+                <FormLabel>{translate('EnableDirectDownload')}</FormLabel>
+                <FormInput
+                  type={inputTypes.CHECK}
+                  name="enableDirectDownload"
+                  {...enableDirectDownload}
+                  helpText={translate('EnableDirectDownloadHelpText')}
+                  onChange={handleInputChange}
+                />
+              </FormRow>
+            ) : null}
+
+            {enableDirectDownload.value ? (
+              <FormRow>
+                <FormLabel>{translate('DirectDownloadDelay')}</FormLabel>
+                <FormInputHelpText
+                  text={translate('DirectDownloadDelayHelpText')}
+                />
+                <FormInput
+                  type={inputTypes.NUMBER}
+                  name="directDownloadDelay"
+                  unit="minutes"
+                  {...directDownloadDelay}
                   onChange={handleInputChange}
                 />
               </FormRow>

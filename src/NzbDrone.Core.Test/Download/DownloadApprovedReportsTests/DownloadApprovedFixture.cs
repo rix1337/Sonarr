@@ -270,6 +270,45 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         }
 
         [Test]
+        public async Task should_not_add_to_failed_if_another_direct_download_server_failed()
+        {
+            var remoteEpisode = GetRemoteEpisode(new List<Episode> { GetEpisode(1) }, new QualityModel(Quality.HDTV720p), DownloadProtocol.DirectDownload);
+            var remoteEpisode2 = GetRemoteEpisode(new List<Episode> { GetEpisode(2) }, new QualityModel(Quality.HDTV720p), DownloadProtocol.DirectDownload);
+
+            remoteEpisode.Release.IndexerId = 1;
+            remoteEpisode2.Release.IndexerId = 2;
+
+            var decisions = new List<DownloadDecision>();
+            decisions.Add(new DownloadDecision(remoteEpisode));
+            decisions.Add(new DownloadDecision(remoteEpisode2));
+
+            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.Is<RemoteEpisode>(r => r.Release.IndexerId == 1), null))
+                  .Throws(new DownloadClientUnavailableException("Download client failed"));
+
+            await Subject.ProcessDecisions(decisions);
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteEpisode>(r => r.Release.IndexerId == 2), null), Times.Once());
+        }
+
+        [Test]
+        public async Task should_not_add_to_failed_if_direct_download_failed()
+        {
+            var episodes = new List<Episode> { GetEpisode(1) };
+            var remoteEpisode = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p), DownloadProtocol.DirectDownload);
+            var remoteEpisode2 = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p), DownloadProtocol.Usenet);
+
+            var decisions = new List<DownloadDecision>();
+            decisions.Add(new DownloadDecision(remoteEpisode));
+            decisions.Add(new DownloadDecision(remoteEpisode2));
+
+            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.Is<RemoteEpisode>(r => r.Release.DownloadProtocol == DownloadProtocol.DirectDownload), null))
+                  .Throws(new DownloadClientUnavailableException("Download client failed"));
+
+            await Subject.ProcessDecisions(decisions);
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteEpisode>(r => r.Release.DownloadProtocol == DownloadProtocol.DirectDownload), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteEpisode>(r => r.Release.DownloadProtocol == DownloadProtocol.Usenet), null), Times.Once());
+        }
+
+        [Test]
         public async Task should_add_to_rejected_if_release_unavailable_on_indexer()
         {
             var episodes = new List<Episode> { GetEpisode(1) };

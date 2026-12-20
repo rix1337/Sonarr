@@ -1,5 +1,6 @@
 .torrent,
-.usenet {
+.usenet,
+.directDownload {
   composes: label tinted from 'Components/Label.module.css';
 }
 
@@ -13,6 +14,10 @@
 
 .usenet {
   --labelKindColor: var(--usenetColor);
+}
+
+.directDownload {
+  --labelKindColor: var(--directDownloadColor);
 }
 
 .text {

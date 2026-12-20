@@ -6,6 +6,7 @@ import FilterBuilderRowValue, {
 const protocols = [
   { id: 'torrent', name: 'Torrent' },
   { id: 'usenet', name: 'Usenet' },
+  { id: 'directDownload', name: 'Direct Download' },
 ];
 
 type ProtocolFilterBuilderRowValueProps<T> = Omit<

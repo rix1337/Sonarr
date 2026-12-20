@@ -25,26 +25,31 @@ function AddIndexerModalContent({
   const { isSchemaLoading, isSchemaFetched, schemaError, schema } =
     useIndexerSchema();
 
-  const { usenetIndexers, torrentIndexers } = useMemo(() => {
-    return schema.reduce<{
-      usenetIndexers: IndexerModel[];
-      torrentIndexers: IndexerModel[];
-    }>(
-      (acc, item) => {
-        if (item.protocol === 'usenet') {
-          acc.usenetIndexers.push(item);
-        } else if (item.protocol === 'torrent') {
-          acc.torrentIndexers.push(item);
-        }
+  const { usenetIndexers, torrentIndexers, directDownloadIndexers } =
+    useMemo(() => {
+      return schema.reduce<{
+        usenetIndexers: IndexerModel[];
+        torrentIndexers: IndexerModel[];
+        directDownloadIndexers: IndexerModel[];
+      }>(
+        (acc, item) => {
+          if (item.protocol === 'usenet') {
+            acc.usenetIndexers.push(item);
+          } else if (item.protocol === 'torrent') {
+            acc.torrentIndexers.push(item);
+          } else if (item.protocol === 'directDownload') {
+            acc.directDownloadIndexers.push(item);
+          }
 
-        return acc;
-      },
-      {
-        usenetIndexers: [],
-        torrentIndexers: [],
-      }
-    );
-  }, [schema]);
+          return acc;
+        },
+        {
+          usenetIndexers: [],
+          torrentIndexers: [],
+          directDownloadIndexers: [],
+        }
+      );
+    }, [schema]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -76,6 +81,21 @@ function AddIndexerModalContent({
               <h3 className={styles.groupHeading}>{translate('Torrents')}</h3>
 
               {torrentIndexers.map((indexer) => (
+                <AddIndexerItem
+                  key={indexer.implementation}
+                  {...indexer}
+                  implementation={indexer.implementation}
+                  onIndexerSelect={onIndexerSelect}
+                />
+              ))}
+            </div>
+
+            <div className={styles.group}>
+              <h3 className={styles.groupHeading}>
+                {translate('DirectDownload')}
+              </h3>
+
+              {directDownloadIndexers.map((indexer) => (
                 <AddIndexerItem
                   key={indexer.implementation}
                   {...indexer}
