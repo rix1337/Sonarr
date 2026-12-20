@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "id": "r1.AbCdEf-_123",
+      "title": "Series.Title.S01E01.German.1080p.WEB.h264-GROUP",
+      "source": { "key": "xx", "language": "de" },
+      "category": { "id": 5000, "name": "TV" },
+      "imdb_id": "tt0000001",
+      "size_bytes": 1610612736,
+      "published_at": "2024-03-05T10:20:30Z",
+      "published_at_estimated": false,
+      "download": { "client": "example-downloader", "archive_password_known": true, "interaction_known": false },
+      "warnings": [],
+      "field_added_in_a_future_version": { "anything": true }
+    },
+    {
+      "id": "r1.XyZ",
+      "title": "Series.Title.S01E02.German.720p.WEB.h264-GROUP",
+      "source": { "key": "yy", "language": "de" },
+      "category": { "id": 5000, "name": "TV" },
+      "imdb_id": null,
+      "size_bytes": null,
+      "published_at": "2024-03-05T11:00:00Z",
+      "published_at_estimated": false,
+      "download": { "client": "example-downloader", "archive_password_known": false, "interaction_known": false },
+      "warnings": ["size_unknown"]
+    },
+    {
+      "id": "",
+      "title": "Missing.Id.S01E03-GROUP",
+      "published_at": "2024-03-05T12:00:00Z"
+    },
+    {
+      "id": "r1.NoDate",
+      "title": "Missing.Date.S01E04-GROUP",
+      "published_at": null
+    }
+  ],
+  "offset": 0,
+  "limit": 100,
+  "has_more": false,
+  "complete": true
+}
